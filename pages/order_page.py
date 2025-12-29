@@ -1,75 +1,66 @@
 import allure
-from selenium.webdriver.support import expected_conditions
-from locators.locators import OrderLocators
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.wait import WebDriverWait
+from locators.locators import MainLocators, OrderLocators
+from pages.base_page import BasePage
 
 
-class OrderPage:
-    def __init__(self, driver):
-        self.driver = driver
+class OrderPage(BasePage):
+    
+    @allure.step('Нажать на кнопку "Заказать"')
+    def click_main_order_btn(self, data):
+        self.scroll_to_element(MainLocators.BUTTON_ORDER, data["order_button"])
+        self.click_element(MainLocators.BUTTON_ORDER, data["order_button"])
 
     @allure.step('Заполнить поле "Имя"')    
     def set_name(self, name):
-        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(OrderLocators.INPUT_NAME))
-        self.driver.find_element(*OrderLocators.INPUT_NAME).send_keys(name)
+        self.fill(OrderLocators.INPUT_NAME, name)
 
     @allure.step('Заполнить поле "Фамилия"')
     def set_surname(self, surname):
-        self.driver.find_element(*OrderLocators.INPUT_SURNAME).send_keys(surname)
+        self.fill(OrderLocators.INPUT_SURNAME, surname)
 
     @allure.step('Заполнить поле "Адрес"')
     def set_address(self, address):
-        self.driver.find_element(*OrderLocators.INPUT_ADRESS).send_keys(address)
+        self.fill(OrderLocators.INPUT_ADRESS, address)
 
     @allure.step('Заполнить поле "Метро"')
     def set_metro(self, metro):
-        self.driver.find_element(*OrderLocators.INPUT_METRO).click()
-        self.driver.find_element(By.XPATH, OrderLocators.SELECT_METRO.format(value=metro)).click()
+        self.set_dropdown(OrderLocators.INPUT_METRO, OrderLocators.SELECT_METRO, metro)
+        # self.click_element(OrderLocators.INPUT_METRO)
+        # self.click_element(OrderLocators.SELECT_METRO, metro)
 
     @allure.step('Заполнить поле "Телефон"')
     def set_phone(self, phone):
-        self.driver.find_element(*OrderLocators.INPUT_PHONE).send_keys(phone)
+        self.fill(OrderLocators.INPUT_PHONE, phone)
     
     @allure.step('Нажать кнопку "Далее"')
     def click_further_btn(self):
-        self.driver.find_element(*OrderLocators.BUTTON_FURTHER).click()
+        self.click_element(OrderLocators.BUTTON_FURTHER)
 
     @allure.step('Заполнить поле "Когда привезти самокат"')
     def set_date(self, date):
-        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(OrderLocators.INPUT_DATE))
-        self.driver.find_element(*OrderLocators.INPUT_DATE).send_keys(date)
+        self.fill(OrderLocators.INPUT_DATE, date)
 
     @allure.step('Заполнить поле "Срок аренды"')
     def set_period(self, period):
-        self.driver.find_element(*OrderLocators.INPUT_PERIOD).click()
-        self.driver.find_element(By.XPATH, OrderLocators.SELECT_PERIOD.format(value=period)).click()
+        self.set_dropdown(OrderLocators.INPUT_PERIOD, OrderLocators.SELECT_PERIOD, period)
+        # self.click_element(OrderLocators.INPUT_PERIOD)
+        # self.click_element(OrderLocators.SELECT_PERIOD, period)
 
     @allure.step('Выбрать цвет самоката')
     def set_color(self, color):
-        self.driver.find_element(By.XPATH, OrderLocators.COLOR.format(value=color)).click()
+        self.click_element(OrderLocators.COLOR, color)
 
     @allure.step('Заполнить поле "Комментарий"')
     def set_comment(self, comment):
-        self.driver.find_element(*OrderLocators.COMMENT).send_keys(comment)
+        self.fill(OrderLocators.COMMENT, comment)
 
     @allure.step('Нажать кнопку "Заказать"')
     def click_order_btn(self):
-        self.driver.find_element(*OrderLocators.BUTTON_ORDER2).click()
+        self.click_element(OrderLocators.BUTTON_ORDER2)
 
     @allure.step('Нажать кнопку "Да"')
     def click_yes_btn(self):
-        WebDriverWait(self.driver, 3).until(expected_conditions.visibility_of_element_located(OrderLocators.BUTTON_YES))
-        self.driver.find_element(*OrderLocators.BUTTON_YES).click()
-
-    @allure.step('Проверить, что появилось всплывающее окно с сообщением об успешном создании заказа')
-    def assert_success_msg(self):
-        is_msg_visible = self.driver.find_element(*OrderLocators.SUCCESS_MSG).is_displayed()
-        assert is_msg_visible == True
-    
-    @allure.step('Нажать кнопку "Посмотреть статус"')
-    def click_status_btn(self):
-        self.driver.find_element(*OrderLocators.BUTTON_STATUS).click()    
+        self.click_element(OrderLocators.BUTTON_YES)          
 
     @allure.step('Заполнить форму "Для кого самокат"')
     def fill_order_form_1(self, data):
@@ -85,3 +76,8 @@ class OrderPage:
         self.set_period(data["period"])
         self.set_color(data["color"])
         self.set_comment(data["comment"])
+
+    @allure.step('Проверить, что появилось всплывающее окно с сообщением об успешном создании заказа')
+    def check_success_msg_displayed(self):
+        is_msg_displayed = self.is_element_displayed(OrderLocators.SUCCESS_MSG)
+        return is_msg_displayed == True

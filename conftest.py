@@ -1,6 +1,6 @@
 import allure
 from selenium import webdriver
-from helpers import BASE_URL
+from data import BASE_URL
 import pytest
 
 
@@ -10,7 +10,7 @@ def driver():
         driver = webdriver.Firefox()
         driver.maximize_window()
 
-    with allure.step('Переходим на страницу: {BASE_URL}'):
+    with allure.step(f'Переходим на страницу: {BASE_URL}'):
         driver.get(BASE_URL)
     yield driver
     
